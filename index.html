@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #DC2626;
+            --primary-dark: #991B1B;
+            --primary-light: #FEE2E2;
+            --bg: #0F0F0F;
+            --bg-card: #1A1A1A;
+            --bg-card2: #222222;
+            --fg: #F5F5F5;
+            --fg-muted: #9CA3AF;
+            --accent: #F59E0B;
+            --success: #10B981;
+            --border: #2D2D2D;
+            --glass: rgba(26,26,26,0.85);
+            --input-bg: #0F0F0F;
+            --shadow: rgba(0,0,0,0.4);
+            --table-hover: rgba(220,38,38,0.03);
+            --toast-shadow: rgba(0,0,0,0.4);
+        }
+
+        [data-theme="light"] {
+            --bg: #F3F4F6;
+            --bg-card: #FFFFFF;
+            --bg-card2: #F9FAFB;
+            --fg: #111827;
+            --fg-muted: #6B7280;
+            --border: #E5E7EB;
+            --glass: rgba(255,255,255,0.9);
+            --input-bg: #F9FAFB;
+            --shadow: rgba(0,0,0,0.08);
+            --table-hover: rgba(220,38,38,0.04);
+            --toast-shadow: rgba(0,0,0,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        /* ===== LOGIN PAGE ===== */
+        #loginPage {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #loginPage::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 50%, rgba(220,38,38,0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 50%, rgba(153,27,27,0.1) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.1) rotate(3deg); }
+        }
+
+        .blood-drops {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .drop {
+            position: absolute;
+            top: -60px;
+            font-size: 24px;
+            color: rgba(220,38,38,0.2);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-60px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 48px 36px;
+            text-align: center;
+            box-shadow: 0 25px 80px rgba(220,38,38,0.15), 0 0 0 1px rgba(255,255,255,0.03);
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        .login-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 36px;
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(220,38,38,0.4);
+            animation: iconBeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes iconBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.1); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.05); }
+        }
+
+        .login-box h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #fff, #FCA5A5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="light"] .login-box h1 {
+            background: linear-gradient(135deg, #991B1B, #DC2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-box p {
+            color: var(--fg-muted);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fg-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--fg);
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+        }
+
+        .input-group .input-icon {
+            position: absolute;
+            left: 16px;
+            bottom: 14px;
+            color: var(--fg-muted);
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        .input-group input:focus + .input-icon,
+        .input-group input:focus ~ .input-icon {
+            color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(220,38,38,0.5);
+        }
+
+        .login-btn:active { transform: translateY(0); }
+
+        .login-btn .btn-shine {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            30% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .login-hint {
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--fg-muted);
+            opacity: 0.6;
+        }
+
+        /* ===== DASHBOARD ===== */
+        #dashboardPage {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s, background 0.4s, border-color 0.4s;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand span {
+            font-weight: 800;
+            font-size: 16px;
+            line-height: 1.2;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            font-size: 10px;
+            color: var(--fg-muted);
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--fg-muted);
+            padding: 12px 12px 8px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--fg-muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card2);
+            color: var(--fg);
+        }
+
+        .nav-item.active {
+            background: rgba(220,38,38,0.12);
+            color: var(--primary);
+        }
+
+        .nav-item i { width: 20px; text-align: center; font-size: 15px; }
+
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #EF4444;
+            font-size: 14px;
+            font-weight: 500;
+            width: 100%;
+            border: 1px solid rgba(239,68,68,0.2);
+            background: rgba(239,68,68,0.05);
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239,68,68,0.15);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        /* Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        .topbar-left h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .topbar-left p {
+            font-size: 12px;
+            color: var(--fg-muted);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-badge {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--fg-muted);
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .topbar-badge:hover { color: var(--fg); border-color: var(--primary); }
+
+        .topbar-badge .dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 2px solid var(--bg);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--fg-muted);
+            transition: all 0.3s;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .theme-toggle:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: rotate(20deg);
+        }
+
+        /* Profile Avatar */
+        .user-avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .user-avatar:hover { border-color: var(--primary); }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 300px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px var(--shadow);
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+            animation: fadeUp 0.25s ease;
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        .profile-dropdown.show { display: block; }
+
+        .profile-dropdown-header {
+            padding: 24px 20px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-photo-wrap {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-photo-wrap .photo-placeholder {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .profile-photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            gap: 4px;
+        }
+
+        .profile-photo-wrap:hover .profile-photo-overlay { opacity: 1; }
+
+        .profile-photo-overlay i { color: #fff; font-size: 18px; }
+        .profile-photo-overlay span { color: #fff; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+        .profile-dropdown-header h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .profile-dropdown-header p {
+            font-size: 12px;
+            color: var(--fg-muted);
+        }
+
+        .profile-dropdown-actions {
+            padding: 12px;
+        }
+
+        .profile-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            background: none;
+            color: var(--fg);
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .profile-action-btn:hover { background: var(--bg-card2); }
+        .profile-action-btn i { width: 18px; text-align: center; color: var(--fg-muted); }
+        .profile-action-btn.danger { color: #EF4444; }
+        .profile-action-btn.danger i { color: #EF4444; }
+        .profile-action-btn.danger:hover { background: rgba(239,68,68,0.1); }
+
+        /* Page Content */
+        .page-content { padding: 28px 32px; }
+
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeUp 0.4s ease; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s, background 0.4s, border-color 0.4s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 0 0 0 80px;
+            opacity: 0.08;
+        }
+
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: var(--fg-muted);
+        }
+
+        .stat-card .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .stat-change.up { color: var(--success); background: rgba(16,185,129,0.1); }
+        .stat-change.down { color: #EF4444; background: rgba(239,68,68,0.1); }
+
+        .sc-red .stat-icon { background: rgba(220,38,38,0.15); color: var(--primary); }
+        .sc-red::after { background: var(--primary); }
+        .sc-amber .stat-icon { background: rgba(245,158,11,0.15); color: var(--accent); }
+        .sc-amber::after { background: var(--accent); }
+        .sc-green .stat-icon { background: rgba(16,185,129,0.15); color: var(--success); }
+        .sc-green::after { background: var(--success); }
+        .sc-blue .stat-icon { background: rgba(59,130,246,0.15); color: #3B82F6; }
+        .sc-blue::after { background: #3B82F6; }
+
+        /* Blood Stock Grid */
+        .blood-stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .blood-type-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 14px;
+            text-align: center;
+            transition: all 0.3s, background 0.4s, border-color 0.4s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blood-type-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 30px var(--shadow);
+        }
+
+        .blood-type-card .bt-type {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+
+        .blood-type-card .bt-units {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .blood-type-card .bt-label {
+            font-size: 11px;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .blood-type-card .bt-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .blood-type-card .bt-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .bt-positive .bt-type { color: #EF4444; }
+        .bt-positive .bt-bar-fill { background: linear-gradient(90deg, #EF4444, #F87171); }
+        .bt-negative .bt-type { color: #60A5FA; }
+        .bt-negative .bt-bar-fill { background: linear-gradient(90deg, #3B82F6, #60A5FA); }
+
+        /* Tables */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .card-body { padding: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--fg-muted);
+            font-weight: 600;
+            background: var(--bg-card2);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.4s;
+        }
+
+        td {
+            padding: 14px 20px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            transition: border-color 0.4s;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--table-hover); }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: rgba(16,185,129,0.12); color: #10B981; }
+        .badge-warning { background: rgba(245,158,11,0.12); color: #F59E0B; }
+        .badge-danger { background: rgba(239,68,68,0.12); color: #EF4444; }
+        .badge-info { background: rgba(59,130,246,0.12); color: #3B82F6; }
+
+        .blood-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 28px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .blood-badge.pos { background: rgba(239,68,68,0.15); color: #EF4444; }
+        .blood-badge.neg { background: rgba(59,130,246,0.15); color: #60A5FA; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(220,38,38,0.4);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--fg-muted);
+        }
+
+        .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+        .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+        .btn-danger { background: rgba(239,68,68,0.1); color: #EF4444; border: 1px solid rgba(239,68,68,0.2); }
+        .btn-danger:hover { background: rgba(239,68,68,0.2); }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            padding: 24px;
+        }
+
+        .form-group { text-align: left; }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fg-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--fg);
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.1);
+        }
+
+        .form-group select option { background: var(--bg-card); }
+
+        .form-actions {
+            padding: 0 24px 24px;
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Two Column Layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .activity-item:hover { background: var(--table-hover); }
+        .activity-item:last-child { border-bottom: none; }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .activity-text { font-size: 13px; line-height: 1.5; }
+        .activity-text strong { color: var(--fg); }
+        .activity-time { font-size: 11px; color: var(--fg-muted); margin-top: 4px; }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s forwards;
+            box-shadow: 0 8px 30px var(--toast-shadow);
+            min-width: 280px;
+        }
+
+        .toast-success { background: #065F46; color: #A7F3D0; border: 1px solid #10B981; }
+        .toast-error { background: #7F1D1D; color: #FCA5A5; border: 1px solid #EF4444; }
+        .toast-info { background: #1E3A5F; color: #93C5FD; border: 1px solid #3B82F6; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(60px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(60px); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeUp 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            transition: background 0.4s, border-color 0.4s;
+        }
+
+        .modal-header {
+            padding: 24px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 { font-size: 18px; font-weight: 700; }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--fg-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover { color: #EF4444; border-color: #EF4444; }
+
+        .modal-body { padding: 20px 24px; }
+        .modal-footer { padding: 0 24px 24px; display: flex; gap: 12px; justify-content: flex-end; }
+
+        /* Mobile toggle */
+        .mobile-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        /* Search */
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: border-color 0.2s, background 0.4s;
+        }
+
+        .search-box:focus-within { border-color: var(--primary); }
+
+        .search-box input {
+            background: none;
+            border: none;
+            color: var(--fg);
+            font-size: 13px;
+            outline: none;
+            width: 180px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .search-box i { color: var(--fg-muted); font-size: 14px; }
+
+        /* Chart area */
+        .chart-area {
+            padding: 24px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 200px;
+        }
+
+        .chart-bar-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            max-width: 50px;
+            border-radius: 8px 8px 4px 4px;
+            transition: height 1s ease;
+        }
+
+        .chart-bar:hover { filter: brightness(1.2); }
+
+        .chart-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--fg-muted);
+        }
+
+        .chart-value {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--fg);
+        }
+
+        /* Pulse animation */
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #EF4444;
+            animation: pulse 1.5s infinite;
+            margin-right: 6px;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+            70% { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+            100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .mobile-toggle { display: flex; }
+            .page-content { padding: 20px 16px; }
+            .topbar { padding: 14px 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .blood-stock-grid { grid-template-columns: repeat(4, 1fr); }
+            th, td { padding: 10px 14px; font-size: 12px; }
+            .search-box input { width: 120px; }
+            .profile-dropdown { right: -40px; width: 280px; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .blood-stock-grid { grid-template-columns: repeat(2, 1fr); }
+            .profile-dropdown { right: -60px; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--fg-muted); }
+
+        /* Hidden file input */
+        .hidden-input { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage">
+    <div class="blood-drops" id="bloodDrops"></div>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-icon">
+                <i class="fas fa-tint"></i>
+            </div>
+            <h1>Blood Bank</h1>
+            <p>Management System mein khush aamdeed</p>
+
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="aapka@email.com" autocomplete="off">
+                <i class="fas fa-envelope input-icon"></i>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Koi bhi password" autocomplete="off">
+                <i class="fas fa-lock input-icon"></i>
+            </div>
+
+            <button class="login-btn" id="loginBtn">
+                <span class="btn-shine"></span>
+                Login Karein
+            </button>
+
+            <p class="login-hint">Koi bhi email aur password daalein — sab chalega</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="dashboardPage">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-tint"></i></div>
+            <div>
+                <span>Blood Bank</span>
+                <small>Management System</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Main</div>
+            <button class="nav-item active" data-page="dashboard">
+                <i class="fas fa-th-large"></i> Dashboard
+            </button>
+            <button class="nav-item" data-page="donors">
+                <i class="fas fa-users"></i> Donors
+            </button>
+            <button class="nav-item" data-page="bloodstock">
+                <i class="fas fa-vials"></i> Blood Stock
+            </button>
+            <button class="nav-item" data-page="requests">
+                <i class="fas fa-hand-holding-medical"></i> Requests
+            </button>
+
+            <div class="nav-section-title">Manage</div>
+            <button class="nav-item" data-page="adddonor">
+                <i class="fas fa-user-plus"></i> Add Donor
+            </button>
+            <button class="nav-item" data-page="newrequest">
+                <i class="fas fa-file-medical"></i> New Request
+            </button>
+            <button class="nav-item" data-page="activity">
+                <i class="fas fa-history"></i> Activity Log
+            </button>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <button class="mobile-toggle" id="mobileToggle"><i class="fas fa-bars"></i></button>
+                <div class="topbar-left">
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p id="pageSubtitle">Blood Bank overview</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search..." id="globalSearch">
+                </div>
+
+                <!-- Theme Toggle Icon -->
+                <div class="theme-toggle" id="themeToggle" title="Theme Badlein">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </div>
+
+                <!-- Notification Icon -->
+                <div class="topbar-badge" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <div class="dot"></div>
+                </div>
+
+                <!-- Profile Avatar with Dropdown -->
+                <div class="user-avatar-wrap" id="profileWrap">
+                    <div class="user-avatar" id="userAvatar" title="Profile">
+                        <span id="avatarLetter">U</span>
+                    </div>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-dropdown-header">
+                            <div class="profile-photo-wrap" id="profilePhotoWrap" title="Photo change karne ke liye click karein">
+                                <span class="photo-placeholder" id="profilePlaceholder">U</span>
+                                <img id="profileImg" src="" alt="" style="display:none;">
+                                <div class="profile-photo-overlay">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Change</span>
+                                </div>
+                            </div>
+                            <h4 id="profileName">User</h4>
+                            <p id="profileEmail">user@email.com</p>
+                        </div>
+                        <div class="profile-dropdown-actions">
+                            <button class="profile-action-btn" id="uploadPhotoBtn">
+                                <i class="fas fa-camera"></i> Photo Upload Karein
+                            </button>
+                            <button class="profile-action-btn" id="changePhotoBtn">
+                                <i class="fas fa-exchange-alt"></i> Photo Badlein
+                            </button>
+                            <button class="profile-action-btn danger" id="deletePhotoBtn">
+                                <i class="fas fa-trash-alt"></i> Photo Delete Karein
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <input type="file" id="photoInput" class="hidden-input" accept="image/*">
+
+        <div class="page-content">
+
+            <!-- ===== DASHBOARD SECTION ===== -->
+            <div class="page-section active" id="sec-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card sc-red">
+                        <div class="stat-icon"><i class="fas fa-tint"></i></div>
+                        <div class="stat-value" id="totalUnits">0</div>
+                        <div class="stat-label">Total Blood Units</div>
+                        <div class="stat-change up"><i class="fas fa-arrow-up"></i> 12% is month</div>
+                    </div>
+                    <div class="stat-card sc-green">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-value" id="totalDonors">0</div>
+                        <div class="stat-label">Registered Donors</div>
+                        <div class="stat-change up"><i class="fas fa-arrow-up"></i> 8% is month</div>
+                    </div>
+                    <div class="stat-card sc-amber">
+                        <div class="stat-icon"><i class="fas fa-hand-holding-medical"></i></div>
+                        <div class="stat-value" id="totalRequests">0</div>
+                        <div class="stat-label">Pending Requests</div>
+                        <div class="stat-change down"><i class="fas fa-arrow-down"></i> 3% is month</div>
+                    </div>
+                    <div class="stat-card sc-blue">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-value" id="totalFulfilled">0</div>
+                        <div class="stat-label">Fulfilled This Month</div>
+                        <div class="stat-change up"><i class="fas fa-arrow-up"></i> 22% is month</div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Blood Stock Level</h3>
+                        </div>
+                        <div class="chart-area" id="stockChart"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <div id="recentActivityDash"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DONORS SECTION ===== -->
+            <div class="page-section" id="sec-donors">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>All Registered Donors</h3>
+                        <button class="btn btn-primary btn-sm" onclick="navigateTo('adddonor')">
+                            <i class="fas fa-plus"></i> Add Donor
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Blood Type</th>
+                                    <th>Age</th>
+                                    <th>Phone</th>
+                                    <th>Last Donate</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="donorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== BLOOD STOCK SECTION ===== -->
+            <div class="page-section" id="sec-bloodstock">
+                <div class="blood-stock-grid" id="bloodStockGrid"></div>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header"><h3>Stock Distribution</h3></div>
+                        <div class="chart-area" id="stockDistChart"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Stock Alerts</h3>
+                        </div>
+                        <div id="stockAlerts"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== REQUESTS SECTION ===== -->
+            <div class="page-section" id="sec-requests">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Blood Requests</h3>
+                        <button class="btn btn-primary btn-sm" onclick="navigateTo('newrequest')">
+                            <i class="fas fa-plus"></i> New Request
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Blood Type</th>
+                                    <th>Units</th>
+                                    <th>Hospital</th>
+                                    <th>Urgency</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="requestsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ADD DONOR SECTION ===== -->
+            <div class="page-section" id="sec-adddonor">
+                <div class="card">
+                    <div class="card-header"><h3>Register New Donor</h3></div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="donorName" placeholder="Donor ka naam">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Type</label>
+                            <select id="donorBlood">
+                                <option value="">Select Blood Type</option>
+                                <option>A+</option><option>A-</option>
+                                <option>B+</option><option>B-</option>
+                                <option>AB+</option><option>AB-</option>
+                                <option>O+</option><option>O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="donorAge" placeholder="18-65" min="18" max="65">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="donorGender">
+                                <option value="">Select</option>
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="donorPhone" placeholder="03XX-XXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="donorCity" placeholder="Sheher ka naam">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="addDonor()">
+                            <i class="fas fa-save"></i> Donor Save Karein
+                        </button>
+                        <button class="btn btn-ghost" onclick="clearDonorForm()">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== NEW REQUEST SECTION ===== -->
+            <div class="page-section" id="sec-newrequest">
+                <div class="card">
+                    <div class="card-header"><h3>Create Blood Request</h3></div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Patient Name</label>
+                            <input type="text" id="reqPatient" placeholder="Mareez ka naam">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Type Required</label>
+                            <select id="reqBlood">
+                                <option value="">Select Blood Type</option>
+                                <option>A+</option><option>A-</option>
+                                <option>B+</option><option>B-</option>
+                                <option>AB+</option><option>AB-</option>
+                                <option>O+</option><option>O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Units Needed</label>
+                            <input type="number" id="reqUnits" placeholder="1-5" min="1" max="5" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Urgency</label>
+                            <select id="reqUrgency">
+                                <option>Normal</option>
+                                <option>Urgent</option>
+                                <option>Critical</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Hospital Name</label>
+                            <input type="text" id="reqHospital" placeholder="Hospital ka naam">
+                        </div>
+                        <div class="form-group">
+                            <label>Doctor Name</label>
+                            <input type="text" id="reqDoctor" placeholder="Doctor ka naam">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="addRequest()">
+                            <i class="fas fa-paper-plane"></i> Request Bhejein
+                        </button>
+                        <button class="btn btn-ghost" onclick="clearRequestForm()">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ACTIVITY LOG SECTION ===== -->
+            <div class="page-section" id="sec-activity">
+                <div class="card">
+                    <div class="card-header"><h3>Complete Activity Log</h3></div>
+                    <div id="fullActivityLog"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Confirm Delete</h3>
+            <button class="modal-close" onclick="closeModal('deleteModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p>Kya aap sure hain? Yeh action wapas nahi ho sakta.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Cancel</button>
+            <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Delete Confirm Modal -->
+<div class="modal-overlay" id="photoDeleteModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Photo Delete Karein?</h3>
+            <button class="modal-close" onclick="closeModal('photoDeleteModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p>Aapki profile photo delete ho jayegi. Kya aap sure hain?</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('photoDeleteModal')">Cancel</button>
+            <button class="btn btn-danger" id="confirmPhotoDeleteBtn">
+                <i class="fas fa-trash-alt"></i> Photo Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== DATA STORE =====
+const bloodTypes = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
+
+let bloodStock = {
+    'A+': 45, 'A-': 18, 'B+': 38, 'B-': 12,
+    'AB+': 15, 'AB-': 8, 'O+': 52, 'O-': 22
+};
+
+let donors = [
+    { id: 1, name: 'Ahmed Khan', blood: 'O+', age: 28, gender: 'Male', phone: '0312-1234567', city: 'Lahore', lastDonate: '2024-12-15', status: 'Active' },
+    { id: 2, name: 'Fatima Noor', blood: 'A-', age: 24, gender: 'Female', phone: '0333-9876543', city: 'Karachi', lastDonate: '2024-11-20', status: 'Active' },
+    { id: 3, name: 'Ali Raza', blood: 'B+', age: 32, gender: 'Male', phone: '0300-5551234', city: 'Islamabad', lastDonate: '2024-10-05', status: 'Active' },
+    { id: 4, name: 'Sara Malik', blood: 'AB+', age: 26, gender: 'Female', phone: '0345-7778899', city: 'Rawalpindi', lastDonate: '2025-01-02', status: 'Active' },
+    { id: 5, name: 'Usman Tariq', blood: 'O-', age: 35, gender: 'Male', phone: '0321-4443322', city: 'Faisalabad', lastDonate: '2024-09-18', status: 'Inactive' },
+    { id: 6, name: 'Ayesha Siddiqui', blood: 'A+', age: 22, gender: 'Female', phone: '0306-1112233', city: 'Multan', lastDonate: '2025-01-10', status: 'Active' },
+    { id: 7, name: 'Hassan Mehmood', blood: 'B-', age: 30, gender: 'Male', phone: '0315-6667788', city: 'Peshawar', lastDonate: '2024-08-25', status: 'Active' },
+    { id: 8, name: 'Zainab Shah', blood: 'O+', age: 27, gender: 'Female', phone: '0347-2223344', city: 'Quetta', lastDonate: '2024-12-28', status: 'Active' },
+];
+
+let requests = [
+    { id: 1, patient: 'Bilal Ahmed', blood: 'O+', units: 2, hospital: 'Mayo Hospital', doctor: 'Dr. Aslam', urgency: 'Critical', status: 'Pending' },
+    { id: 2, patient: 'Nadia Bibi', blood: 'A-', units: 1, hospital: 'Jinnah Hospital', doctor: 'Dr. Farooq', urgency: 'Urgent', status: 'Pending' },
+    { id: 3, patient: 'Tariq Jameel', blood: 'B+', units: 3, hospital: 'Shaukat Khanum', doctor: 'Dr. Hussain', urgency: 'Normal', status: 'Fulfilled' },
+    { id: 4, patient: 'Mariam Yousuf', blood: 'AB+', units: 1, hospital: 'Ag Khan Hospital', doctor: 'Dr. Rehan', urgency: 'Urgent', status: 'Pending' },
+    { id: 5, patient: 'Imran Khan', blood: 'O-', units: 2, hospital: 'Services Hospital', doctor: 'Dr. Nadir', urgency: 'Critical', status: 'Pending' },
+];
+
+let activityLog = [
+    { text: '<strong>Ahmed Khan</strong> ne <strong>O+</strong> blood donate kiya — 2 units added', time: '2 ghante pehle', color: '#10B981' },
+    { text: '<strong>Bilal Ahmed</strong> ke liye <strong>O+</strong> blood request aayi — Critical', time: '3 ghante pehle', color: '#EF4444' },
+    { text: '<strong>Tariq Jameel</strong> ki request fulfill ho gayi — 3 units B+', time: '5 ghante pehle', color: '#3B82F6' },
+    { text: '<strong>Fatima Noor</strong> registered as new donor — A-', time: '1 din pehle', color: '#F59E0B' },
+    { text: '<strong>O-</strong> blood stock critically low — sirf 12 units bache', time: '1 din pehle', color: '#EF4444' },
+    { text: '<strong>Sara Malik</strong> ne blood donate kiya — AB+ 1 unit', time: '2 din pehle', color: '#10B981' },
+    { text: 'Monthly blood donation camp successfully complete — 45 donors', time: '3 din pehle', color: '#3B82F6' },
+    { text: '<strong>Imran Khan</strong> ke liye emergency request — O- 2 units', time: '4 din pehle', color: '#EF4444' },
+];
+
+let nextDonorId = 9;
+let nextRequestId = 6;
+let deleteTarget = null;
+let currentTheme = 'dark';
+let profilePhotoData = null;
+
+// ===== LOGIN LOGIC =====
+document.getElementById('loginBtn').addEventListener('click', function() {
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    if (email.trim().length > 0 && password.trim().length > 0) {
+        const firstLetter = email.trim().charAt(0).toUpperCase();
+        document.getElementById('avatarLetter').textContent = firstLetter;
+        document.getElementById('profilePlaceholder').textContent = firstLetter;
+
+        // Profile info set karein
+        const namePart = email.split('@')[0];
+        const displayName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+        document.getElementById('profileName').textContent = displayName;
+        document.getElementById('profileEmail').textContent = email.trim();
+
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboardPage').style.display = 'block';
+        renderAll();
+        showToast('Welcome! Login successful', 'success');
+    } else {
+        showToast('Email aur password dono daalein', 'error');
+    }
+});
+
+document.getElementById('loginPassword').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('loginBtn').click();
+});
+document.getElementById('loginEmail').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('loginPassword').focus();
+});
+
+// ===== LOGOUT =====
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    document.getElementById('dashboardPage').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+    showToast('Successfully logged out', 'info');
+});
+
+// ===== THEME TOGGLE =====
+document.getElementById('themeToggle').addEventListener('click', function() {
+    const icon = document.getElementById('themeIcon');
+    if (currentTheme === 'dark') {
+        currentTheme = 'light';
+        document.documentElement.setAttribute('data-theme', 'light');
+        icon.className = 'fas fa-sun';
+        showToast('Light theme active ho gaya', 'info');
+    } else {
+        currentTheme = 'dark';
+        document.documentElement.removeAttribute('data-theme');
+        icon.className = 'fas fa-moon';
+        showToast('Dark theme active ho gaya', 'info');
+    }
+});
+
+// ===== PROFILE DROPDOWN =====
+const profileWrap = document.getElementById('profileWrap');
+const profileDropdown = document.getElementById('profileDropdown');
+
+document.getElementById('userAvatar').addEventListener('click', function(e) {
+    e.stopPropagation();
+    profileDropdown.classList.toggle('show');
+});
+
+// Bahar click karne se band ho
+document.addEventListener('click', function(e) {
+    if (!profileWrap.contains(e.target)) {
+        profileDropdown.classList.remove('show');
+    }
+});
+
+// Photo click — circular photo pe bhi
+document.getElementById('profilePhotoWrap').addEventListener('click', function() {
+    document.getElementById('photoInput').click();
+});
+
+// Upload photo button
+document.getElementById('uploadPhotoBtn').addEventListener('click', function() {
+    document.getElementById('photoInput').click();
+});
+
+// Change photo button
+document.getElementById('changePhotoBtn').addEventListener('click', function() {
+    document.getElementById('photoInput').click();
+});
+
+// Delete photo button — modal kholein
+document.getElementById('deletePhotoBtn').addEventListener('click', function() {
+    if (!profilePhotoData) {
+        showToast('Pehle koi photo upload karein', 'error');
+        return;
+    }
+    document.getElementById('photoDeleteModal').classList.add('show');
+});
+
+// Photo delete confirm
+document.getElementById('confirmPhotoDeleteBtn').addEventListener('click', function() {
+    profilePhotoData = null;
+    document.getElementById('profileImg').style.display = 'none';
+    document.getElementById('profilePlaceholder').style.display = 'block';
+    document.getElementById('avatarLetter').style.display = 'block';
+    // Avatar image remove karein
+    const avatarImg = document.getElementById('userAvatar').querySelector('img');
+    if (avatarImg) avatarImg.remove();
+    closeModal('photoDeleteModal');
+    profileDropdown.classList.remove('show');
+    showToast('Profile photo delete ho gayi', 'info');
+});
+
+// File input change — photo load karein
+document.getElementById('photoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Size check — 5MB max
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('Photo 5MB se chhoti honi chahiye', 'error');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        profilePhotoData = ev.target.result;
+
+        // Dropdown mein photo dikhayein
+        const profileImg = document.getElementById('profileImg');
+        profileImg.src = profilePhotoData;
+        profileImg.style.display = 'block';
+        document.getElementById('profilePlaceholder').style.display = 'none';
+
+        // Avatar mein bhi photo dikhayein
+        const avatar = document.getElementById('userAvatar');
+        document.getElementById('avatarLetter').style.display = 'none';
+        let avatarImg = avatar.querySelector('img');
+        if (!avatarImg) {
+            avatarImg = document.createElement('img');
+            avatar.appendChild(avatarImg);
+        }
+        avatarImg.src = profilePhotoData;
+
+        profileDropdown.classList.remove('show');
+        showToast('Profile photo update ho gayi!', 'success');
+    };
+    reader.readAsDataURL(file);
+    // Reset input taake same file dobara select ho sake
+    e.target.value = '';
+});
+
+// ===== NAVIGATION =====
+const pageTitles = {
+    dashboard: ['Dashboard', 'Blood Bank overview'],
+    donors: ['Donors', 'All registered blood donors'],
+    bloodstock: ['Blood Stock', 'Current inventory levels'],
+    requests: ['Requests', 'Blood request management'],
+    adddonor: ['Add Donor', 'Register a new blood donor'],
+    newrequest: ['New Request', 'Create a blood request'],
+    activity: ['Activity Log', 'Complete system history']
+};
+
+function navigateTo(page) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`sec-${page}`).classList.add('active');
+    document.getElementById('pageTitle').textContent = pageTitles[page][0];
+    document.getElementById('pageSubtitle').textContent = pageTitles[page][1];
+    document.getElementById('sidebar').classList.remove('open');
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => navigateTo(item.dataset.page));
+});
+
+document.getElementById('mobileToggle').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.toggle('open');
+});
+
+// ===== RENDER FUNCTIONS =====
+function renderAll() {
+    renderStats();
+    renderBloodStockGrid();
+    renderStockChart();
+    renderStockDistChart();
+    renderStockAlerts();
+    renderDonorsTable();
+    renderRequestsTable();
+    renderRecentActivity();
+    renderFullActivity();
+}
+
+function renderStats() {
+    const totalUnits = Object.values(bloodStock).reduce((a, b) => a + b, 0);
+    animateNumber('totalUnits', totalUnits);
+    animateNumber('totalDonors', donors.length);
+    animateNumber('totalRequests', requests.filter(r => r.status === 'Pending').length);
+    animateNumber('totalFulfilled', requests.filter(r => r.status === 'Fulfilled').length);
+}
+
+function animateNumber(id, target) {
+    const el = document.getElementById(id);
+    let current = 0;
+    const step = Math.max(1, Math.floor(target / 30));
+    const interval = setInterval(() => {
+        current += step;
+        if (current >= target) {
+            current = target;
+            clearInterval(interval);
+        }
+        el.textContent = current;
+    }, 30);
+}
+
+function renderBloodStockGrid() {
+    const grid = document.getElementById('bloodStockGrid');
+    const maxUnits = Math.max(...Object.values(bloodStock), 1);
+    grid.innerHTML = bloodTypes.map(bt => {
+        const units = bloodStock[bt];
+        const pct = Math.round((units / maxUnits) * 100);
+        const isPos = bt.includes('+');
+        return `
+            <div class="blood-type-card ${isPos ? 'bt-positive' : 'bt-negative'}">
+                <div class="bt-type">${bt}</div>
+                <div class="bt-units">${units}</div>
+                <div class="bt-label">Units</div>
+                <div class="bt-bar"><div class="bt-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderStockChart() {
+    const container = document.getElementById('stockChart');
+    const maxUnits = Math.max(...Object.values(bloodStock), 1);
+    container.innerHTML = bloodTypes.map(bt => {
+        const units = bloodStock[bt];
+        const heightPct = Math.round((units / maxUnits) * 100);
+        const isPos = bt.includes('+');
+        const color = isPos ? 'linear-gradient(to top, #DC2626, #F87171)' : 'linear-gradient(to top, #2563EB, #60A5FA)';
+        return `
+            <div class="chart-bar-wrap">
+                <div class="chart-value">${units}</div>
+                <div class="chart-bar" style="height:${heightPct}%;background:${color}"></div>
+                <div class="chart-label">${bt}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderStockDistChart() {
+    const container = document.getElementById('stockDistChart');
+    const positive = bloodTypes.filter(b => b.includes('+')).reduce((s, b) => s + bloodStock[b], 0);
+    const negative = bloodTypes.filter(b => b.includes('-')).reduce((s, b) => s + bloodStock[b], 0);
+    const total = positive + negative;
+    const posPct = Math.round((positive / total) * 100);
+    const negPct = 100 - posPct;
+
+    container.innerHTML = `
+        <div style="width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;">
+            <div style="display:flex;gap:24px;align-items:center;">
+                <div style="text-align:center;">
+                    <div style="width:80px;height:80px;border-radius:50%;border:6px solid #EF4444;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#EF4444;">${posPct}%</div>
+                    <div style="margin-top:8px;font-size:12px;color:var(--fg-muted);">Positive (${positive})</div>
+                </div>
+                <div style="text-align:center;">
+                    <div style="width:80px;height:80px;border-radius:50%;border:6px solid #3B82F6;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#3B82F6;">${negPct}%</div>
+                    <div style="margin-top:8px;font-size:12px;color:var(--fg-muted);">Negative (${negative})</div>
+                </div>
+            </div>
+            <div style="font-size:13px;color:var(--fg-muted);">Total: <strong style="color:var(--fg)">${total} units</strong></div>
+        </div>
+    `;
+}
+
+function renderStockAlerts() {
+    const container = document.getElementById('stockAlerts');
+    const alerts = bloodTypes
+        .filter(bt => bloodStock[bt] < 15)
+        .sort((a, b) => bloodStock[a] - bloodStock[b]);
+
+    if (alerts.length === 0) {
+        container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--fg-muted);font-size:13px;"><i class="fas fa-check-circle" style="color:var(--success);font-size:24px;display:block;margin-bottom:8px;"></i>Sab blood types ki stock theek hai</div>';
+        return;
+    }
+
+    container.innerHTML = alerts.map(bt => `
+        <div class="activity-item">
+            <div class="activity-dot" style="background:#EF4444;"></div>
+            <div>
+                <div class="activity-text"><span class="pulse-dot"></span><strong>${bt}</strong> blood stock low — sirf <strong>${bloodStock[bt]} units</strong> bache</div>
+                <div class="activity-time">Immediate donation zaroori hai</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderDonorsTable() {
+    const tbody = document.getElementById('donorsTableBody');
+    const search = document.getElementById('globalSearch').value.toLowerCase();
+    const filtered = donors.filter(d =>
+        d.name.toLowerCase().includes(search) ||
+        d.blood.toLowerCase().includes(search) ||
+        d.city.toLowerCase().includes(search)
+    );
+
+    tbody.innerHTML = filtered.map(d => {
+        const isPos = d.blood.includes('+');
+        const statusClass = d.status === 'Active' ? 'badge-success' : 'badge-warning';
+        return `
+            <tr>
+                <td><strong>${d.name}</strong></td>
+                <td><span class="blood-badge ${isPos ? 'pos' : 'neg'}">${d.blood}</span></td>
+                <td>${d.age}</td>
+                <td>${d.phone}</td>
+                <td>${d.lastDonate}</td>
+                <td><span class="badge ${statusClass}">${d.status}</span></td>
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="confirmDelete('donor', ${d.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--fg-muted);">Koi donor nahi mila</td></tr>';
+    }
+}
+
+function renderRequestsTable() {
+    const tbody = document.getElementById('requestsTableBody');
+    const search = document.getElementById('globalSearch').value.toLowerCase();
+    const filtered = requests.filter(r =>
+        r.patient.toLowerCase().includes(search) ||
+        r.blood.toLowerCase().includes(search) ||
+        r.hospital.toLowerCase().includes(search)
+    );
+
+    tbody.innerHTML = filtered.map(r => {
+        const isPos = r.blood.includes('+');
+        let urgencyClass = 'badge-info';
+        if (r.urgency === 'Urgent') urgencyClass = 'badge-warning';
+        if (r.urgency === 'Critical') urgencyClass = 'badge-danger';
+        let statusClass = 'badge-warning';
+        if (r.status === 'Fulfilled') statusClass = 'badge-success';
+        if (r.status === 'Rejected') statusClass = 'badge-danger';
+
+        const actionBtn = r.status === 'Pending'
+            ? `<button class="btn btn-primary btn-sm" onclick="fulfillRequest(${r.id})"><i class="fas fa-check"></i> Fulfill</button>`
+            : `<span style="font-size:12px;color:var(--fg-muted);">—</span>`;
+
+        return `
+            <tr>
+                <td><strong>${r.patient}</strong></td>
+                <td><span class="blood-badge ${isPos ? 'pos' : 'neg'}">${r.blood}</span></td>
+                <td>${r.units}</td>
+                <td>${r.hospital}</td>
+                <td><span class="badge ${urgencyClass}">${r.urgency === 'Critical' ? '<span class="pulse-dot"></span>' : ''}${r.urgency}</span></td>
+                <td><span class="badge ${statusClass}">${r.status}</span></td>
+                <td>${actionBtn}</td>
+            </tr>
+        `;
+    }).join('');
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--fg-muted);">Koi request nahi mili</td></tr>';
+    }
+}
+
+function renderRecentActivity() {
+    const container = document.getElementById('recentActivityDash');
+    container.innerHTML = activityLog.slice(0, 5).map(a => `
+        <div class="activity-item">
+            <div class="activity-dot" style="background:${a.color};"></div>
+            <div>
+                <div class="activity-text">${a.text}</div>
+                <div class="activity-time">${a.time}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderFullActivity() {
+    const container = document.getElementById('fullActivityLog');
+    container.innerHTML = activityLog.map(a => `
+        <div class="activity-item">
+            <div class="activity-dot" style="background:${a.color};"></div>
+            <div>
+                <div class="activity-text">${a.text}</div>
+                <div class="activity-time">${a.time}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===== ACTIONS =====
+function addDonor() {
+    const name = document.getElementById('donorName').value.trim();
+    const blood = document.getElementById('donorBlood').value;
+    const age = parseInt(document.getElementById('donorAge').value);
+    const gender = document.getElementById('donorGender').value;
+    const phone = document.getElementById('donorPhone').value.trim();
+    const city = document.getElementById('donorCity').value.trim();
+
+    if (!name || !blood || !age || !gender || !phone || !city) {
+        showToast('Sab fields bharein', 'error');
+        return;
+    }
+
+    if (age < 18 || age > 65) {
+        showToast('Age 18-65 ke beech honi chahiye', 'error');
+        return;
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    donors.push({
+        id: nextDonorId++,
+        name, blood, age, gender, phone, city,
+        lastDonate: today,
+        status: 'Active'
+    });
+
+    bloodStock[blood] = (bloodStock[blood] || 0) + 1;
+
+    activityLog.unshift({
+        text: `<strong>${name}</strong> registered as new donor — ${blood}`,
+        time: 'Abhi',
+        color: '#F59E0B'
+    });
+
+    clearDonorForm();
+    renderAll();
+    showToast(`${name} successfully registered!`, 'success');
+    navigateTo('donors');
+}
+
+function clearDonorForm() {
+    document.getElementById('donorName').value = '';
+    document.getElementById('donorBlood').value = '';
+    document.getElementById('donorAge').value = '';
+    document.getElementById('donorGender').value = '';
+    document.getElementById('donorPhone').value = '';
+    document.getElementById('donorCity').value = '';
+}
+
+function addRequest() {
+    const patient = document.getElementById('reqPatient').value.trim();
+    const blood = document.getElementById('reqBlood').value;
+    const units = parseInt(document.getElementById('reqUnits').value);
+    const urgency = document.getElementById('reqUrgency').value;
+    const hospital = document.getElementById('reqHospital').value.trim();
+    const doctor = document.getElementById('reqDoctor').value.trim();
+
+    if (!patient || !blood || !units || !hospital || !doctor) {
+        showToast('Sab fields bharein', 'error');
+        return;
+    }
+
+    if (units < 1 || units > 5) {
+        showToast('Units 1-5 ke beech honi chahiye', 'error');
+        return;
+    }
+
+    requests.push({
+        id: nextRequestId++,
+        patient, blood, units, hospital, doctor, urgency,
+        status: 'Pending'
+    });
+
+    const urgencyColor = urgency === 'Critical' ? '#EF4444' : urgency === 'Urgent' ? '#F59E0B' : '#3B82F6';
+    activityLog.unshift({
+        text: `<strong>${patient}</strong> ke liye ${blood} blood request — ${urgency} (${units} units)`,
+        time: 'Abhi',
+        color: urgencyColor
+    });
+
+    clearRequestForm();
+    renderAll();
+    showToast(`Request for ${patient} created!`, 'success');
+    navigateTo('requests');
+}
+
+function clearRequestForm() {
+    document.getElementById('reqPatient').value = '';
+    document.getElementById('reqBlood').value = '';
+    document.getElementById('reqUnits').value = '1';
+    document.getElementById('reqUrgency').value = 'Normal';
+    document.getElementById('reqHospital').value = '';
+    document.getElementById('reqDoctor').value = '';
+}
+
+function fulfillRequest(id) {
+    const req = requests.find(r => r.id === id);
+    if (!req) return;
+
+    if ((bloodStock[req.blood] || 0) < req.units) {
+        showToast(`${req.blood} mein ${req.units} units available nahi hain!`, 'error');
+        return;
+    }
+
+    bloodStock[req.blood] -= req.units;
+    req.status = 'Fulfilled';
+
+    activityLog.unshift({
+        text: `<strong>${req.patient}</strong> ki request fulfill — ${req.blood} ${req.units} units delivered`,
+        time: 'Abhi',
+        color: '#10B981'
+    });
+
+    renderAll();
+    showToast(`${req.patient} ki request fulfill ho gayi!`, 'success');
+}
+
+function confirmDelete(type, id) {
+    deleteTarget = { type, id };
+    document.getElementById('deleteModal').classList.add('show');
+    document.getElementById('confirmDeleteBtn').onclick = function() {
+        if (deleteTarget.type === 'donor') {
+            const donor = donors.find(d => d.id === deleteTarget.id);
+            donors = donors.filter(d => d.id !== deleteTarget.id);
+            activityLog.unshift({
+                text: `<strong>${donor ? donor.name : 'Donor'}</strong> ko system se hata diya gaya`,
+                time: 'Abhi',
+                color: '#EF4444'
+            });
+        }
+        closeModal('deleteModal');
+        renderAll();
+        showToast('Successfully deleted', 'info');
+    };
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+    deleteTarget = null;
+}
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal('deleteModal');
+});
+
+document.getElementById('photoDeleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal('photoDeleteModal');
+});
+
+// Global search
+document.getElementById('globalSearch').addEventListener('input', function() {
+    renderDonorsTable();
+    renderRequestsTable();
+});
+
+// ===== TOAST =====
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+    toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${message}`;
+    container.appendChild(toast);
+    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3200);
+}
+
+// ===== BLOOD DROP ANIMATION =====
+function createDrops() {
+    const container = document.getElementById('bloodDrops');
+    for (let i = 0; i < 20; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'drop';
+        drop.innerHTML = '<i class="fas fa-tint"></i>';
+        drop.style.left = Math.random() * 100 + '%';
+        drop.style.fontSize = (12 + Math.random() * 20) + 'px';
+        drop.style.animationDuration = (4 + Math.random() * 6) + 's';
+        drop.style.animationDelay = Math.random() * 5 + 's';
+        drop.style.opacity = 0.1 + Math.random() * 0.15;
+        container.appendChild(drop);
+    }
+}
+createDrops();
+
+// Auto-focus
+document.getElementById('loginEmail').focus();
+</script>
+</body>
+</html>
